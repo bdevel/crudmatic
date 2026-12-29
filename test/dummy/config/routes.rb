@@ -18,6 +18,8 @@ Rails.application.routes.draw do
     end
   end
   
+  resources :publishing_houses
+
   # Set books as the root path
   root 'books#index'
 end

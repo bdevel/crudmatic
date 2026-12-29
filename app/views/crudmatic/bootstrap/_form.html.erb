@@ -2,10 +2,18 @@
   Derive the action URL from crudmatic's namespace-aware helpers instead of a
   bare `form_for record` (which resolves via polymorphic routing to a top-level
   order_path that may not exist under a namespace like /admin).
+
+  multipart is set outright rather than left to form_for, which only turns it on
+  when the form builder itself renders a file field. A host app's
+  _<attr>_input.html.erb override is free to use file_field_tag, and then the
+  builder never hears about it: the form posts as urlencoded and the browser
+  sends the file's *name* as a plain string. Attaching that string looks like a
+  signed id to Active Storage, which fails as "mismatched digest" instead of
+  saying the upload never happened.
 %>
 <% form_url    = record.new_record? ? index_path(record.class) : view_path(record) %>
 <% form_method = record.new_record? ? :post : :patch %>
-<%= form_for record, url: form_url, method: form_method do |f| %>
+<%= form_for record, url: form_url, method: form_method, html: { multipart: true } do |f| %>
   <% if record.errors.any? %>
     <div class="<%= css_classes.alert_danger_class %>" role="alert">
       <h4><%= pluralize(record.errors.count, "error") %> prohibited this record from being saved:</h4>

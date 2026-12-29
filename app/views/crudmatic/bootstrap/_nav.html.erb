@@ -1,10 +1,9 @@
-<nav class="navbar navbar-expand-lg bg-body-tertiary">
-  <div class="container-fluid">
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarSupportedContent">
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+<%# Always open: the links wrap onto a second line on a phone instead of hiding
+    behind a toggler. navbar-expand (with no breakpoint) is what keeps
+    Bootstrap from collapsing them. %>
+<nav class="crud-nav navbar navbar-expand bg-body-tertiary mb-3" aria-label="<%= controller.model_class.model_name.human %>">
+  <div class="container-fluid flex-wrap row-gap-2">
+      <ul class="navbar-nav flex-wrap me-auto">
       <% if request.path != index_path(record) %>
         <li class="nav-item">
           <%= link_to 'javascript: window.history.back()', class: 'nav-link' do %>
@@ -76,18 +75,9 @@
       <% rescue ActionView::MissingTemplate => e %>
       <% end %>
 
-      <%# Search + filters are index-only tools; hide them on show/edit/new. %>
-      <% if params[:action] == "index" %>
-        <div class="<%= css_classes.d_flex_class %> <%= css_classes.gap_2_class %>">
-          <% if can_search?(record) %>
-            <%= render partial: 'crudmatic/bootstrap/search' %>
-          <% end %>
-
-          <% if can_filter?(record) %>
-            <%= render 'crudmatic/bootstrap/nav_filter_dropdowns', model_class: controller.model_class %>
-          <% end %>
-        </div>
+      <%# Search and filters are index-only tools; hide them on show/edit/new. %>
+      <% if params[:action] == "index" && (can_search?(record) || can_filter?(record)) %>
+        <%= render 'crudmatic/bootstrap/filters', model_class: controller.model_class %>
       <% end %>
-    </div>
   </div>
 </nav>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 4) do
+ActiveRecord::Schema[8.0].define(version: 5) do
   create_table "authors", force: :cascade do |t|
     t.string "name", null: false
     t.text "bio"
@@ -34,10 +34,12 @@ ActiveRecord::Schema[8.0].define(version: 4) do
     t.integer "category_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "publishing_house_id"
     t.index ["author_id"], name: "index_books_on_author_id"
     t.index ["category_id"], name: "index_books_on_category_id"
     t.index ["isbn"], name: "index_books_on_isbn", unique: true
     t.index ["publication_year"], name: "index_books_on_publication_year"
+    t.index ["publishing_house_id"], name: "index_books_on_publishing_house_id"
     t.index ["status"], name: "index_books_on_status"
     t.index ["title"], name: "index_books_on_title"
   end
@@ -52,6 +54,13 @@ ActiveRecord::Schema[8.0].define(version: 4) do
     t.index ["name"], name: "index_categories_on_name", unique: true
   end
 
+  create_table "publishing_houses", force: :cascade do |t|
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   add_foreign_key "books", "authors"
   add_foreign_key "books", "categories"
+  add_foreign_key "books", "publishing_houses"
 end

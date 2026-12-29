@@ -3,7 +3,8 @@
 <% attrs = local_assigns[:attrs] || local_assigns[:attributes] || [] %>
 <% attrs = records.map(&:keys).flatten.uniq if records.first.respond_to?(:keys) && attrs.blank? %>
 
-<table class="table table-striped table-bordered table-hover table-condensed">
+<div class="table-responsive">
+<table class="table table-striped table-bordered table-hover table-sm">
   <thead>
     <tr>
       <% if local_assigns[:actions] && local_assigns[:actions].present? %>
@@ -31,3 +32,4 @@
     <% end %>
   </tbody>
 </table>
+</div>

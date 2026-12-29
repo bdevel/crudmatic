@@ -49,8 +49,10 @@ module Crudmatic
     
     # Forms
     def form_group_class; 'row mb-3'; end
-    def form_label_class; 'col-sm-2 col-form-label text-end fw-bold'; end
-    def form_control_wrapper_class; 'col-sm-10'; end
+    # The label stands above its value on a phone and beside it, on the left,
+    # from the md breakpoint up.
+    def form_label_class; 'col-md-3 col-lg-2 col-form-label pb-1 fw-bold'; end
+    def form_control_wrapper_class; 'col-md-9 col-lg-10'; end
     def form_text_class; 'form-text'; end
     def input_group_class; 'input-group'; end
     def input_group_sm_class; 'input-group input-group-sm'; end
@@ -74,7 +76,7 @@ module Crudmatic
     def d_flex_class; 'd-flex'; end
     def gap_2_class; 'gap-2'; end
     def mb_3_class; 'mb-3'; end
-    def offset_sm_2_class; 'offset-sm-2'; end
+    def offset_sm_2_class; 'offset-md-3 offset-lg-2'; end  # lines up with form_control_wrapper_class
     
     # Pagination
     def pagination_wrapper_class; 'd-flex justify-content-between align-items-center'; end
@@ -122,7 +124,7 @@ module Crudmatic
     
     # Forms
     def form_group_class; 'mb-4'; end
-    def form_label_class; 'block text-sm font-medium text-gray-700 mb-1 text-right'; end
+    def form_label_class; 'block text-sm font-medium text-gray-700 mb-1'; end
     def form_control_wrapper_class; 'flex-1'; end
     def form_text_class; 'text-sm text-gray-500 mt-1'; end
     def input_group_class; 'flex'; end

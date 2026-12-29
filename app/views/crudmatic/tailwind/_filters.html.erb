@@ -1,0 +1,32 @@
+<%# Search and filters as one plain GET form; see the note in
+    bootstrap/_filters.html.erb. %>
+<% filters = can_filter?(model_class) ? model_class.filter_attributes : [] %>
+<% active  = ([ :q ] + filters).any? { |name| params[name].present? } %>
+<form class="crud-filters grid grid-cols-2 gap-2 items-end sm:flex sm:flex-wrap" role="search" method="get" action="<%= index_path(model_class) %>">
+  <% crud_filter_hidden_params(model_class).each do |name, value| %>
+    <%= hidden_field_tag name, value, id: nil %>
+  <% end %>
+
+  <% if can_search?(model_class) %>
+    <div class="col-span-2 flex gap-2 sm:flex-1">
+      <input class="block w-full px-3 py-2 text-base sm:text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" type="search" placeholder="Search" aria-label="Search" value="<%= params[:q] %>" name="q">
+      <button class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500" type="submit">Search</button>
+    </div>
+  <% end %>
+
+  <% filters.each do |attr| %>
+    <div>
+      <label class="block text-xs font-medium text-gray-500" for="crud-filter-<%= attr %>"><%= model_attr_label(model_class.new, attr) %></label>
+      <select class="block w-full px-3 py-2 text-base sm:text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" id="crud-filter-<%= attr %>" name="<%= attr %>" onchange="this.form.submit()">
+        <option value="">All</option>
+        <%= options_for_select(crud_filter_options(model_class, attr), params[attr].to_s) %>
+      </select>
+    </div>
+  <% end %>
+
+  <% if active %>
+    <div>
+      <%= link_to "Clear", index_path(model_class), class: "inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50" %>
+    </div>
+  <% end %>
+</form>

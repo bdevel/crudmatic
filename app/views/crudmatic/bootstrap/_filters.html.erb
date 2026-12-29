@@ -1,0 +1,35 @@
+<%# Search and filters as one plain GET form that is always on the page. Changing a
+    dropdown submits it, so search and filters combine, and it works without
+    JavaScript through the Search button. Two dropdowns to a line on a phone. %>
+<% filters = can_filter?(model_class) ? model_class.filter_attributes : [] %>
+<% active  = ([ :q ] + filters).any? { |name| params[name].present? } %>
+<form class="crud-filters row g-2 align-items-end w-100" role="search" method="get" action="<%= index_path(model_class) %>">
+  <% crud_filter_hidden_params(model_class).each do |name, value| %>
+    <%= hidden_field_tag name, value, id: nil %>
+  <% end %>
+
+  <% if can_search?(model_class) %>
+    <div class="col-12 col-lg">
+      <div class="input-group">
+        <input class="form-control" type="search" placeholder="Search" aria-label="Search" value="<%= params[:q] %>" name="q">
+        <button class="btn btn-outline-success" type="submit">Search</button>
+      </div>
+    </div>
+  <% end %>
+
+  <% filters.each do |attr| %>
+    <div class="col-6 col-md-3 col-lg-auto">
+      <label class="form-label small text-body-secondary mb-0" for="crud-filter-<%= attr %>"><%= model_attr_label(model_class.new, attr) %></label>
+      <select class="form-select" id="crud-filter-<%= attr %>" name="<%= attr %>" onchange="this.form.submit()">
+        <option value="">All</option>
+        <%= options_for_select(crud_filter_options(model_class, attr), params[attr].to_s) %>
+      </select>
+    </div>
+  <% end %>
+
+  <% if active %>
+    <div class="col-auto">
+      <%= link_to "Clear", index_path(model_class), class: "btn btn-outline-secondary" %>
+    </div>
+  <% end %>
+</form>

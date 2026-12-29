@@ -169,7 +169,7 @@ Users can select multiple records and update these fields simultaneously. The bu
 
 ### Filter Attributes
 
-Add dropdown filters to the navigation bar:
+Add dropdown filters to the index page:
 
 ```ruby
 class Book < ApplicationRecord
@@ -180,7 +180,9 @@ class Book < ApplicationRecord
 end
 ```
 
-Filter dropdowns automatically populate with distinct values from the database or use configured select options.
+Filter dropdowns automatically populate with distinct values from the database or use configured select options. A boolean column offers Yes and No.
+
+The search field and the filters are one GET form (`_filters.html.erb`) that is always open above the listing, on phones too. Changing a dropdown submits the form, so search and filters combine. Other parameters in the address, such as a sort order of your own, are kept.
 
 ### Custom Show Attributes
 
@@ -493,13 +495,26 @@ app/views/crudmatic/
 ├── _listing.html.erb               # Global table listing (for collections)
 ├── _show.html.erb                  # Global show partial (for single records)
 ├── _nav.html.erb                   # Global navigation bar
-├── _search.html.erb                # Global search form
 ├── _header.html.erb                # Page header with title
 ├── _data_table.html.erb            # Alternative table layout
 ├── _hashmap_show.html.erb          # Display for Hash objects
 ├── _check_box_select.html.erb      # Multi-select checkbox component
-└── _nav_filter_dropdowns.html.erb  # Navigation filter dropdowns (ex, filter by status)
+└── _filters.html.erb               # Search field and filter dropdowns on the index page
 ```
+
+### Phones
+
+The Bootstrap and Tailwind templates both work on a phone:
+
+- The page's own navigation (View All, New, Edit and so on) wraps onto more lines. It never hides behind a toggle. Your site's main menu is yours to collapse.
+- Below 576px each row of a listing becomes a card with one "label value" line per column, and columns with no value are left out. The CSS is in `crudmatic/shared/_listing_styles.html.erb`.
+- On the show and edit pages the label stands above its value. From the `md` breakpoint up it stands beside it, aligned left.
+
+Your layout needs `<meta name="viewport" content="width=device-width,initial-scale=1">`.
+
+### Upgrading from 0.1
+
+`_search.html.erb` and `_nav_filter_dropdowns.html.erb` are gone. If your app overrides either one, move the change into `_filters.html.erb`.
 
 ### Extending Helper Methods
 

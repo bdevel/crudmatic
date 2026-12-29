@@ -25,7 +25,7 @@
       </div>
       <div class="col-md-6">
         <nav>
-          <ul class="pagination justify-content-end">
+          <ul class="pagination flex-wrap justify-content-md-end">
             <% if @has_previous %>
               <li class="page-item">
                 <%= link_to "Previous", url_for(request.query_parameters.merge(offset: @previous_offset)), class: "page-link" %>

@@ -1,0 +1,34 @@
+<%# On a phone a wide table is a keyhole, so below 576px each row of a listing
+    becomes a card: one "label value" line per column (the label comes from the
+    cell's data-label), empty cells left out, and the row's buttons at the foot.
+    Works for both frameworks. Printed once per page, however many listings. %>
+<% unless @crudmatic_listing_styles %>
+  <% @crudmatic_listing_styles = true %>
+  <style>
+    @media (max-width: 575.98px) {
+      .crud-listing table, .crud-listing tbody { display: block; width: 100%; min-width: 0; border: 0; }
+      .crud-listing thead { display: none; }
+      .crud-listing tbody tr {
+        display: flex; flex-direction: column;
+        margin-bottom: .75rem; padding: .625rem .75rem;
+        border: 1px solid rgba(0, 0, 0, .15); border-radius: .5rem;
+      }
+      .crud-listing tbody td {
+        display: flex; gap: .75rem; width: auto;
+        padding: .1875rem 0; border: 0; box-shadow: none; background: none;
+        text-align: left; white-space: normal;
+      }
+      .crud-listing tbody td[data-label]::before {
+        content: attr(data-label);
+        flex: 0 0 32%; font-size: .875em; opacity: .65;
+      }
+      .crud-listing tbody td.crud-blank { display: none; }
+      .crud-listing tbody td.crud-actions { order: 1; padding-top: .5rem; }
+      .crud-listing .crud-value { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+
+      /* The header row stays when it holds the bulk All / None / Invert links. */
+      .crud-listing--bulk thead, .crud-listing--bulk thead tr, .crud-listing--bulk thead th:first-child { display: block; border: 0; }
+      .crud-listing--bulk thead th:not(:first-child) { display: none; }
+    }
+  </style>
+<% end %>

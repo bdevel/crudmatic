@@ -3,6 +3,7 @@ class Book < ApplicationRecord
   
   belongs_to :author
   belongs_to :category
+  belongs_to :publishing_house, optional: true
   
   validates :title, presence: true
   validates :isbn, presence: true, uniqueness: true, length: { is: 13 }
@@ -12,7 +13,7 @@ class Book < ApplicationRecord
   
   # Crudmatic configuration
   crudmatic :index_attributes, [:title, :author, :category, :publication_year, :status]
-  crudmatic :show_attributes, proc { |attrs| attrs - [:author_id, :category_id] + [:author, :category] }
+  crudmatic :show_attributes, proc { |attrs| attrs - [:author_id, :category_id, :publishing_house_id] + [:author, :category, :publishing_house] }
   crudmatic :edit_attributes, [:title, :isbn, :publication_year, :description, :author, :category, :status, :pages]
   crudmatic :bulk_editable_attributes, [:status, :author]
   crudmatic :api_attributes, [:id, :title, :isbn, :publication_year, :description, :pages, :status, :author, :category]

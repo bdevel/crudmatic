@@ -97,7 +97,7 @@ module CrudmaticRecord
         out = send(a.name)
       else
         # no string columns i guess, use the ID
-        out = self.class.to_s + " ##{self.id}"
+        out = self.class.crud_title + " ##{self.id}"
       end
     end
     out
@@ -108,7 +108,10 @@ module CrudmaticRecord
   end
 
   class_methods do
-    def to_s
+    # The model's name for people to read ("Print Setting"). This is not to_s,
+    # because Rails compares a class's to_s with its constant name when it
+    # resolves an association.
+    def crud_title
       model_name.singular.titleize
     end
 

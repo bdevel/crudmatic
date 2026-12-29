@@ -96,7 +96,7 @@ module CrudmaticControllerMethods
 
     if @record.save
       respond_to do |format|
-        format.html { redirect_to view_path(@record), notice: "#{model_class} was successfully created." }
+        format.html { redirect_to view_path(@record), notice: "#{crud_title_for(model_class)} was successfully created." }
         format.json { render :show }
       end
     else
@@ -115,7 +115,7 @@ module CrudmaticControllerMethods
 
     if @record.update(record_params)
       respond_to do |format|
-        format.html { redirect_to view_path(@record), notice: "#{model_class} was successfully updated." }
+        format.html { redirect_to view_path(@record), notice: "#{crud_title_for(model_class)} was successfully updated." }
         format.json { render :show }
       end
     else
@@ -133,7 +133,7 @@ module CrudmaticControllerMethods
     end
 
     @record.destroy
-    redirect_to index_path(model_class), notice: "#{model_class} was successfully destroyed."
+    redirect_to index_path(model_class), notice: "#{crud_title_for(model_class)} was successfully destroyed."
   end
 
   # PATCH /items/bulk
@@ -152,7 +152,7 @@ module CrudmaticControllerMethods
     ActiveRecord::Base.transaction do
       if @records.all? { |r| r.update(bulk_record_params) }
         respond_to do |format|
-          format.html { redirect_back(fallback_location: index_path(model_class), notice: "#{@records.size} #{model_class} was successfully updated.") }
+          format.html { redirect_back(fallback_location: index_path(model_class), notice: "#{@records.size} #{crud_title_for(model_class)} was successfully updated.") }
           format.json { render :index }
         end
       else
@@ -216,14 +216,21 @@ module CrudmaticControllerMethods
   # If no override exists, then fall back to framework-specific engine template
   def render_with_engine_fallback(action = action_name)
     framework = Rails.application.config.crudmatic&.css_framework || :bootstrap
-    
+
     # 1. First, try host app view in its usual location, IE, app/view/books/index.html.erb
     if lookup_context.exists?("#{controller_path}/#{action}", [], true)
       render "#{controller_path}/#{action}"
-    
-    # 2. Always use framework-specific engine template
-    else
+
+    # 2. Framework-specific engine template, when there is one in this format.
+    elsif lookup_context.exists?("crudmatic/#{framework}/#{action}", [], false)
       render template: "crudmatic/#{framework}/#{action}"
+
+    # 3. Otherwise the framework-agnostic one, which is how JSON is served:
+    # the framework directories hold the HTML views, and crudmatic/index.json
+    # and crudmatic/show.json sit beside them, the same whichever CSS
+    # framework is configured.
+    else
+      render template: "crudmatic/#{action}"
     end
   end
   

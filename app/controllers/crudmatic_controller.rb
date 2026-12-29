@@ -70,7 +70,7 @@ class CrudmaticController < ApplicationController
 
     if @record.save
       respond_to do |format|
-        format.html {redirect_to view_path(@record), notice: "#{model_class} was successfully created."}
+        format.html {redirect_to view_path(@record), notice: "#{crud_title_for(model_class)} was successfully created."}
         format.json {render :show}
       end
     else
@@ -85,7 +85,7 @@ class CrudmaticController < ApplicationController
   def update
     if @record.update(record_params)
       respond_to do |format|
-        format.html {redirect_to view_path(@record), notice: "#{model_class} was successfully updated."}
+        format.html {redirect_to view_path(@record), notice: "#{crud_title_for(model_class)} was successfully updated."}
         format.json {render :show}
       end
     else
@@ -99,7 +99,7 @@ class CrudmaticController < ApplicationController
   # DELETE 
   def destroy
     @record.destroy
-    redirect_to index_path(model_class), notice: "#{model_class} was successfully destroyed."
+    redirect_to index_path(model_class), notice: "#{crud_title_for(model_class)} was successfully destroyed."
   end
 
   # PATCH /items/bulk
@@ -114,7 +114,7 @@ class CrudmaticController < ApplicationController
     ActiveRecord::Base.transaction do
       if @records.all? { |r| r.update(bulk_record_params) }
         respond_to do |format|
-          format.html {redirect_back(fallback_location: index_path(model_class), notice: "#{@records.size} #{model_class} was successfully updated.")}
+          format.html {redirect_back(fallback_location: index_path(model_class), notice: "#{@records.size} #{crud_title_for(model_class)} was successfully updated.")}
           format.json {render :index}
         end
       else

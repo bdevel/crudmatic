@@ -15,7 +15,10 @@
 <% end %>
   
 <% if records.length > 0 %>
-  <div class="crud-listing">
+  <%# An action is only offered when the record's own controller has a route for it. %>
+  <% can_bulk_edit = action_ok?(local_assigns[:actions], :bulk_edit) && bulk_path(records.first.class).present? %>
+  <%= render 'crudmatic/shared/listing_styles' %>
+  <div class="crud-listing<%= ' crud-listing--bulk' if show_actions && can_bulk_edit %>">
     <div class="<%= css_classes.table_responsive_class %>">
       <table class="<%= css_classes.table_class %>">
         <thead>
@@ -23,7 +26,7 @@
             <% if show_actions %>
               <th>
                 Actions
-                <% if action_ok?(local_assigns[:actions], :bulk_edit) %>
+                <% if can_bulk_edit %>
                   <div style="float: right; font-weight: normal;">
                     <a href="#" onclick="bulkSelectAll(this); return false;" title="Bulk select all">All</a>
                     /
@@ -45,26 +48,26 @@
           <% records.each do |item| %>
             <tr>
               <% if show_actions %>
-                <td class="<%= css_classes.text_center_class %> <%= css_classes.nowrap_class %>">
-                  <% if action_ok?(local_assigns[:actions], :bulk_edit) %>
+                <td class="crud-actions <%= css_classes.text_center_class %> <%= css_classes.nowrap_class %>">
+                  <% if can_bulk_edit %>
                     <div class="<%= css_classes.d_flex_class %> align-items-center <%= css_classes.gap_2_class %>">
                       <label>
                         <%= check_box_tag("bulk[]", item.id, false, id: "bulk-checkbox-#{item.id}", class:"bulk-checkbox") %>
                       </label>
                       <div class="<%= css_classes.btn_group_sm_class %>" role="group">
-                        <% if action_ok?(local_assigns[:actions], :show) %>
+                        <% if action_ok?(local_assigns[:actions], :show) && view_path(item) %>
                           <%= link_to view_path(item), class: css_classes.btn_outline_success_class, role: 'button' do %>
                             <i class="bi bi-eye"></i>
                             Show
                           <% end %>
                         <% end %>
-                        <% if action_ok?(local_assigns[:actions], :update) %>
+                        <% if action_ok?(local_assigns[:actions], :update) && new_or_edit_path(item) %>
                           <%= link_to new_or_edit_path(item), class: css_classes.btn_outline_primary_class, role: 'button' do %>
                             <i class="bi bi-pencil"></i>
                             Edit
                           <% end %>
                         <% end %>
-                        <% if action_ok?(local_assigns[:actions], :destroy) %>
+                        <% if action_ok?(local_assigns[:actions], :destroy) && view_path(item) %>
                           <%#- button_to (real form) so destroy works without Turbo/UJS,
                                 and via view_path so it respects the controller namespace.
                                 The confirm is the form's onsubmit for the same reason:
@@ -81,19 +84,19 @@
                     </div>
                   <% else %>
                     <div class="<%= css_classes.btn_group_sm_class %>" role="group">
-                      <% if action_ok?(local_assigns[:actions], :show) %>
+                      <% if action_ok?(local_assigns[:actions], :show) && view_path(item) %>
                         <%= link_to view_path(item), class: css_classes.btn_outline_success_class, role: 'button' do %>
                           <i class="bi bi-eye"></i>
                           Show
                         <% end %>
                       <% end %>
-                      <% if action_ok?(local_assigns[:actions], :update) %>
+                      <% if action_ok?(local_assigns[:actions], :update) && new_or_edit_path(item) %>
                         <%= link_to new_or_edit_path(item), class: css_classes.btn_outline_primary_class, role: 'button' do %>
                           <i class="bi bi-pencil"></i>
                           Edit
                         <% end %>
                       <% end %>
-                      <% if action_ok?(local_assigns[:actions], :destroy) %>
+                      <% if action_ok?(local_assigns[:actions], :destroy) && view_path(item) %>
                         <%#- button_to (real form) so destroy works without Turbo/UJS,
                               and via view_path so it respects the controller namespace.
                               The confirm is the form's onsubmit for the same reason:
@@ -111,8 +114,9 @@
                 </td>
               <% end %>
               <% attributes.each.with_index do |f,i| %>
-                <td>
-                  <%= formatted_value(item, f, :listing) %>
+                <% value = formatted_value(item, f, :listing) %>
+                <td class="<%= 'crud-blank' if value.blank? %>" data-label="<%= model_attr_label(records.first, f) %>">
+                  <div class="crud-value"><%= value %></div>
                 </td>
               <% end %>
             </tr>
@@ -120,7 +124,7 @@
         </tbody>
       </table>
     </div>
-    <% if action_ok?(local_assigns[:actions], :bulk_edit) %>
+    <% if can_bulk_edit %>
       <div class="bulk-edit-form-container" style="display:none">
         <h3>Bulk Update</h3>
         <% edit_attributes = local_assigns[:bulk_edit_attributes] %>

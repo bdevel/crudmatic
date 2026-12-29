@@ -5,15 +5,15 @@ module CrudmaticHelper
       return @page_title
     elsif controller.respond_to?(:model_class)
       if params[:action] == "index"
-        controller.model_class.to_s.pluralize
+        crud_title_for(controller.model_class).pluralize
       elsif params[:action] == "new"
-        "New " + controller.model_class.to_s
+        "New " + crud_title_for(controller.model_class)
         
       elsif params[:action] == "edit"
-        "Edit #{controller.model_class.to_s}: " + @record.to_s
+        "Edit #{crud_title_for(controller.model_class)}: " + @record.to_s
         
       elsif params[:action] == "show"
-        controller.model_class.to_s.singularize + ' ' + @record.to_s
+        crud_title_for(controller.model_class).singularize + ' ' + @record.to_s
       else
         controller.to_s.pluralize
       end
@@ -536,6 +536,25 @@ module CrudmaticHelper
     json
   end
   
+  # The name to show for a model class.
+  def crud_title_for(klass)
+    klass.respond_to?(:crud_title) ? klass.crud_title : klass.to_s
+  end
+
+  # The controller that serves a model class. The current controller serves its
+  # own model, whatever the controller is called. Any other model is served by
+  # the controller named after it, which url_for looks up in the current
+  # controller's namespace.
+  def crud_controller_path_for(klass)
+    # Handle both helper context (has controller method) and controller context (self is controller)
+    current = respond_to?(:controller) ? controller : self
+    klass = klass.class unless klass.is_a?(Class)
+    return current.controller_path unless klass.respond_to?(:model_name)
+    return current.controller_path if current.respond_to?(:model_class) && klass <= current.model_class
+
+    klass.model_name.collection
+  end
+
   def index_path(klass)
     # Handle both helper context and controller context
     if respond_to?(:controller)
@@ -571,8 +590,7 @@ module CrudmaticHelper
       # If it's a class, we can't show a specific record
       nil
     elsif record.respond_to?(:model_name) && record.respond_to?(:id)
-      # Handle both helper context (has controller method) and controller context (self is controller)
-      controller_path = respond_to?(:controller) ? controller.controller_path : self.controller_path
+      controller_path = crud_controller_path_for(record.class)
       
       # Check if model has public_id configured
       public_id_field = record.class.crudmatic_config.public_id
@@ -596,8 +614,7 @@ module CrudmaticHelper
       # If it's a class, we can't edit a specific record
       nil
     elsif record.respond_to?(:model_name) && record.respond_to?(:id)
-      # Handle both helper context (has controller method) and controller context (self is controller)
-      controller_path = respond_to?(:controller) ? controller.controller_path : self.controller_path
+      controller_path = crud_controller_path_for(record.class)
       
       # Check if model has public_id configured
       public_id_field = record.class.crudmatic_config.public_id
@@ -615,9 +632,7 @@ module CrudmaticHelper
   end
 
   def bulk_path(klass)
-    # Handle both helper context and controller context
-    controller_path = respond_to?(:controller) ? controller.controller_path : self.controller_path
-    url_for(controller: controller_path, action: 'bulk', only_path: true)
+    url_for(controller: crud_controller_path_for(klass), action: 'bulk', only_path: true)
   rescue ActionController::UrlGenerationError
     nil
   end
@@ -649,6 +664,33 @@ module CrudmaticHelper
     !controller.model_class.filter_attributes.empty?
   end
   
+  # [label, value] pairs for one filter dropdown: the options configured for the
+  # attribute, or else the values found in its column.
+  def crud_filter_options(model_class, attr)
+    options = model_class.crudmatic_config.select_options_for(attr) if model_class.respond_to?(:crudmatic_config)
+
+    if options.blank?
+      column = model_class.columns_hash[attr.to_s]
+      return [ [ "Yes", "true" ], [ "No", "false" ] ] if column&.type == :boolean
+      options = column ? model_class.distinct.pluck(attr).compact_blank.sort : []
+    end
+
+    options.map do |option|
+      next option if option.is_a?(Array)
+      # Only database words are made pretty ("in_review"). A name someone typed
+      # ("DJI", "7Artisans") is already how it should look.
+      [ option.to_s.match?(/\A[a-z0-9_]+\z/) ? option.to_s.titleize : option.to_s, option.to_s ]
+    end
+  end
+
+  # What else is in the address (a sort order, say), so that the filter form does
+  # not drop it. The offset is left out: a new filter starts at the first page.
+  def crud_filter_hidden_params(model_class)
+    own = [ "q", "offset" ]
+    own += model_class.filter_attributes.map(&:to_s) if can_filter?(model_class)
+    request.query_parameters.except(*own).select { |_, value| value.is_a?(String) }
+  end
+
   def input_note_for(record, attr)
     if record.respond_to?(:crudmatic_config)
       record.crudmatic_config.input_note_for(attr)
